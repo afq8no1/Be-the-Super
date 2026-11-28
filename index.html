@@ -87,13 +87,26 @@ button.on{background:#5ee08a}
 #note li{margin-bottom:.3em}
 #gl{width:50%}
 .gc{font-size:.72em}
+/* instruction box: bright, readable, always above the dimmed close-up */
+#act{z-index:9;background:#ffe14d;color:#111;border:4px solid #000;box-shadow:0 0 0 3px #ff7a00,0 5px 0 #000;font-size:.8em;left:27%;width:46%;bottom:9%;padding:.7em .9em;line-height:1.7}
+#act b{display:block;color:#b00020;font-size:1.05em;margin-bottom:.3em}
+#act .bar{background:#fff;border:3px solid #000;height:1.1em}#act .bar i{background:#16c060}
+/* indicator panel (tool status + countdown) under the broken-item box */
+#stat{background:#1b1b2b;border:3px solid #000;padding:.6em;text-align:center;font-size:.6em;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:.4em}
+#stat .wr{color:#ff1a1a;font-weight:900;font-size:1.25em;text-shadow:1px 0 #ff1a1a,0 1px #ff1a1a,2px 2px 0 #000,-1px -1px 0 #000}
+#stat .ok{color:#5ee08a;font-weight:900;text-shadow:1px 0 #5ee08a,2px 2px 0 #000}
+#stat .cdl{color:#fff;font-size:.9em}
+#stat .cd{display:inline-block;color:#fff;font-size:4.2em;line-height:1.1;text-shadow:3px 0 #000,-3px 0 #000,0 3px #000,0 -3px #000,3px 3px #000,-3px -3px #000,3px -3px #000,-3px 3px #000;animation:cdp .55s ease-out}
+@keyframes cdp{0%{transform:scale(.4)}20%{transform:scale(1.7) translateX(-8px)}35%{transform:scale(1.4) translateX(8px)}50%{transform:scale(1.2) translateX(-6px)}65%{transform:scale(1.1) translateX(5px)}80%{transform:scale(1.02) translateX(-2px)}100%{transform:scale(1) translateX(0)}}
+/* while paused, nothing from the game may sit on top of the pause menu */
+#stage.ps #phone,#stage.ps #tbox,#stage.ps #brk,#stage.ps #call,#stage.ps #say,#stage.ps #stat{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
 <div id="stage">
  <div id="hud" hidden>
   <div id="timer">5:00</div><button id="pauseBtn"></button>
-  <div id="warn" hidden></div><div id="rcol"><div id="note" hidden></div><div id="dock" hidden></div></div><div id="phone" hidden></div><div id="tbox" hidden></div><div id="brk" hidden></div><div id="act" hidden></div><div id="say" hidden></div><div id="score"></div><div id="mark" hidden></div><div class="mk" id="mk1" hidden></div><div class="mk" id="mk2" hidden></div><div id="pop" hidden></div><div id="call" hidden></div><div id="hand" hidden></div>
+  <div id="warn" hidden></div><div id="rcol"><div id="note" hidden></div><div id="dock" hidden></div><div id="stat" hidden></div></div><div id="phone" hidden></div><div id="tbox" hidden></div><div id="brk" hidden></div><div id="act" hidden></div><div id="say" hidden></div><div id="score"></div><div id="mark" hidden></div><div class="mk" id="mk1" hidden></div><div class="mk" id="mk2" hidden></div><div id="pop" hidden></div><div id="call" hidden></div><div id="hand" hidden></div>
   <div id="hint"></div>
   <div class="cur" id="c0"></div><div class="cur" id="c1"></div>
  </div>
@@ -116,13 +129,13 @@ hintRoom:'"Call me" hand = check phone | Point left/right = turn',
 hintArr:'Switch off the power/water first | Thumbs up = SNAP into the room | "Call me" = phone',
 hintScene:'Palms together = toolbox | Hold "call me" or pinch CLOSE = close | Point at the circle = reopen',
 warn:{water:'WARNING: Turn OFF the water valve first!',power:'WARNING: Switch OFF the power at the breaker first!',none:'Wear gloves and work carefully.'},
-note:'MANUAL',end:'DAY ENDED',fixes:'Fixes done',again:'PLAY AGAIN',tips:'TIP',score:'Score',box:'TOOLBOX',tool:'Tool',inHand:'In hand',wrong:'Wrong tool! Need',shutFirst:'Do the shut-off first!',up:'UP',dn:'DOWN',fine:'This breaker is fine. Test the others.',found:'Found the tripped breaker!',readNext:'Read this step. Starting in',view:'VIEW',reopen:'Point at the pulsing circle to open the close-up again',tested:'Breaker tested: current is flowing.',holdClose:'HOLD TO CLOSE',hintArrW:'Turn around, pinch the water valve, twist your fist to close it | Thumbs up = snap into the room',hintArrP:'Turn around, pinch the breaker box and switch off the room breaker | Thumbs up = snap into the room',hintArrN:'No shut-off needed | Thumbs up = snap into the room | "Call me" = phone',trip3:'It tripped 3 times! Call an electrician.',tripAgain:'It tripped again!',earlyOk:'The circuit holds. Job finished early!',calling:'Calling the electrician...',calledMsg:'"Hello? The breaker keeps tripping. Please come to this room!"',inspHead:'Inspect the broken item',g:[['🤙','Call me','Open or close the phone (task list)'],['👌','Pinch','Select, grab, drag, flip switches. The cursor sits in the gap between thumb and index'],['☝️','Point (index out)','Move the cursor. Point left or right to turn around'],['✊','Fist twist','Twist like a doorknob: wrenches, screwdrivers, valves, bulbs'],['👍','Thumbs up','Snap into the task room after the shut-off'],['🙌','Both palms together','Open the toolbox (like an open book)']],brkTitle:'BREAKER BOX',brkHelp:'Switch off the breaker for room',brkHow:'Point at it, then pinch and drag DOWN',brkOk:'Correct breaker! Power is OFF.',brkWrong:'Wrong breaker! That one is room',close:'CLOSE',pickDev:'Pinch the water valve (left) or the breaker box (right) to go to it',okValve:'Now turn the valve off.',wrongW:'That is the water valve, but this job needs the POWER off.',wrongP:'That is the breaker box, but this job needs the WATER off.',shutOk:'Shut-off done! Thumbs up to snap into the room.',turnBack:'Turn around to the utility box (point left/right)',thanks:'Thank you, Super! All fixed.',hintPhone:'Point + pinch = choose task | "Call me" again = close',hintDone:'"Call me" = next task',hintLook:'Turn toward the resident (point left/right)',act:{cw:'Fist facing camera: twist like a doorknob CLOCKWISE',ccw:'Fist facing camera: twist like a doorknob COUNTER-CLOCKWISE',grab:'Pinch and hold',pull:'Pinch and drag',down:'Pinch and drag DOWN',insp:'Hold the cursor on the pulsing circle to inspect it',call:'Calling the electrician...',test:'Hold the tester on 3 different breakers: point at one, pinch and hold',rub:'Pinch and drag back and forth (up-down / left-right) many times',find:'Pinch each breaker to test it. Find the tripped one',flip:'Pinch and flip the switch',wait:'Hold on...'}},
+note:'MANUAL',end:'DAY ENDED',fixes:'Fixes done',again:'PLAY AGAIN',tips:'TIP',score:'Score',box:'TOOLBOX',tool:'Tool',inHand:'In hand',wrong:'Wrong tool! Need',toolOk:'Correct tool',startIn:'STARTING IN',shutFirst:'Do the shut-off first!',up:'UP',dn:'DOWN',fine:'This breaker is fine. Test the others.',found:'Found the tripped breaker!',readNext:'Read this step. Starting in',view:'VIEW',reopen:'Point at the pulsing circle to open the close-up again',tested:'Breaker tested: current is flowing.',holdClose:'HOLD TO CLOSE',hintArrW:'Turn around, pinch the water valve, twist your fist to close it | Thumbs up = snap into the room',hintArrP:'Turn around, pinch the breaker box and switch off the room breaker | Thumbs up = snap into the room',hintArrN:'No shut-off needed | Thumbs up = snap into the room | "Call me" = phone',trip3:'It tripped 3 times! Call an electrician.',tripAgain:'It tripped again!',earlyOk:'The circuit holds. Job finished early!',calling:'Calling the electrician...',calledMsg:'"Hello? The breaker keeps tripping. Please come to this room!"',inspHead:'Inspect the broken item',g:[['🤙','Call me','Open or close the phone (task list)'],['👌','Pinch','Select, grab, drag, flip switches. The cursor sits in the gap between thumb and index'],['☝️','Point (index out)','Move the cursor. Point left or right to turn around'],['✊','Fist twist','Twist like a doorknob: wrenches, screwdrivers, valves, bulbs'],['👍','Thumbs up','Snap into the task room after the shut-off'],['🙌','Both palms together','Open the toolbox (like an open book)']],brkTitle:'BREAKER BOX',brkHelp:'Switch off the breaker for room',brkHow:'Point at it, then pinch and drag DOWN',brkOk:'Correct breaker! Power is OFF.',brkWrong:'Wrong breaker! That one is room',close:'CLOSE',pickDev:'Pinch the water valve (left) or the breaker box (right) to go to it',okValve:'Now turn the valve off.',wrongW:'That is the water valve, but this job needs the POWER off.',wrongP:'That is the breaker box, but this job needs the WATER off.',shutOk:'Shut-off done! Thumbs up to snap into the room.',turnBack:'Turn around to the utility box (point left/right)',thanks:'Thank you, Super! All fixed.',hintPhone:'Point + pinch = choose task | "Call me" again = close',hintDone:'"Call me" = next task',hintLook:'Turn toward the resident (point left/right)',act:{cw:'Fist facing camera: twist like a doorknob CLOCKWISE',ccw:'Fist facing camera: twist like a doorknob COUNTER-CLOCKWISE',grab:'Pinch and hold',pull:'Pinch and drag',down:'Pinch and drag DOWN',insp:'Hold the cursor on the pulsing circle to inspect it',call:'Calling the electrician...',test:'Hold the tester on 3 different breakers: point at one, pinch and hold',rub:'Pinch and drag back and forth (up-down / left-right) many times',find:'Pinch each breaker to test it. Find the tripped one',flip:'Pinch and flip the switch',wait:'Hold on...'}},
 ms:{title:'SUPER FIXER',sub:'Baiki bangunan. Belajar sambil bekerja.',start:'MULAKAN HARI',pause:'BERHENTI',resume:'SAMBUNG',quit:'TAMAT HARI',paused:'BERHENTI',load:'Memuatkan penjejakan tangan...',camErr:'Kamera tidak tersedia. Benarkan akses kamera (HTTPS atau localhost) dan muat semula.',phone:'TUGASAN',floor:'Tingkat',none:'Belum ada tugasan...',
 hintRoom:'Isyarat telefon = semak telefon | Tunjuk kiri/kanan = berpusing',
 hintArr:'Matikan suis/air dahulu | Ibu jari ke atas = pindah ke bilik dengan sekelip mata! | Isyarat telefon = buka telefon',
 hintScene:'Dua tapak tangan = kotak alat | Tahan isyarat telefon atau cubit TUTUP = tutup | Tunjuk bulatan = buka semula',
 warn:{water:'AMARAN: Matikan injap air dahulu!',power:'AMARAN: Matikan bekalan elektrik di pemutus litar dahulu!',none:'Pakai sarung tangan dan berhati-hati.'},
-note:'MANUAL',end:'HARI TAMAT',fixes:'Pembaikan siap',again:'MAIN SEMULA',tips:'TIP',score:'Skor',box:'KOTAK ALAT',tool:'Alat',inHand:'Di tangan',wrong:'Alat salah! Perlu',shutFirst:'Matikan dahulu!',up:'ATAS',dn:'BAWAH',fine:'Pemutus ini elok. Uji yang lain.',found:'Jumpa pemutus yang tersentak!',readNext:'Baca langkah ini. Bermula dalam',view:'LIHAT',reopen:'Tunjuk bulatan berdenyut untuk buka paparan dekat semula',tested:'Pemutus diuji: arus mengalir.',holdClose:'TAHAN UNTUK TUTUP',hintArrW:'Berpusing, cubit injap air, putar genggaman untuk menutup | Ibu jari ke atas = pindah ke bilik dengan sekelip mata!',hintArrP:'Berpusing, cubit kotak pemutus dan matikan pemutus bilik | Ibu jari ke atas = pindah ke bilik dengan sekelip mata!',hintArrN:'Tiada pemutusan diperlukan | Ibu jari ke atas = pindah ke bilik dengan sekelip mata! | Isyarat telefon = buka telefon',trip3:'Tersentak 3 kali! Panggil juruelektrik.',tripAgain:'Tersentak lagi!',earlyOk:'Litar stabil. Kerja siap awal!',calling:'Memanggil juruelektrik...',calledMsg:'"Helo? Pemutus asyik tersentak. Sila datang ke bilik ini!"',inspHead:'Periksa barang yang rosak',g:[['🤙','Telefon','Buka atau tutup senarai tugasan'],['👌','Cubit','Pilih, ambil, seret, petik suis. Kursor berada di celah ibu jari dan telunjuk'],['☝️','Tunjuk (telunjuk keluar)','Gerakkan kursor. Tunjuk kiri atau kanan untuk berpusing'],['✊','Putar genggaman','Pulas seperti tombol pintu: sepana, pemutar skru, injap, mentol'],['👍','Ibu jari ke atas','Pindah ke bilik dengan sekelip mata!'],['🙌','Dua tapak tangan bersama','Buka kotak alat']],brkTitle:'KOTAK PEMUTUS',brkHelp:'Matikan pemutus untuk bilik',brkHow:'Tunjuk, kemudian cubit dan seret ke BAWAH',brkOk:'Pemutus betul! Elektrik dimatikan.',brkWrong:'Pemutus salah! Itu bilik',close:'TUTUP',pickDev:'Cubit injap air (kiri) atau kotak pemutus (kanan) untuk ke sana',okValve:'Sekarang matikan injap.',wrongW:'Itu injap air, tetapi kerja ini perlu ELEKTRIK dimatikan.',wrongP:'Itu kotak pemutus, tetapi kerja ini perlu AIR dimatikan.',shutOk:'Selesai dimatikan! Ibu jari ke atas untuk pindah ke bilik dengan sekelip mata!',turnBack:'Berpusing ke kotak utiliti (tunjuk kiri/kanan)',thanks:'Terima kasih, Super! Dah siap dibaiki.',hintPhone:'Tunjuk + cubit = pilih tugasan | isyarat telefon lagi = tutup',hintDone:'Isyarat telefon = tugasan seterusnya',hintLook:'Pandang penghuni (tunjuk kiri/kanan)',act:{cw:'Genggaman ke kamera: pulas seperti tombol pintu IKUT JAM',ccw:'Genggaman ke kamera: pulas seperti tombol pintu LAWAN JAM',grab:'Cubit dan tahan',pull:'Cubit dan seret',down:'Cubit dan seret ke BAWAH',insp:'Tahan kursor pada bulatan berdenyut untuk memeriksa',call:'Memanggil juruelektrik...',test:'Tahan penguji pada 3 pemutus berbeza: tunjuk, cubit dan tahan',rub:'Cubit dan seret berulang kali (atas-bawah / kiri-kanan)',find:'Cubit setiap pemutus untuk menguji. Cari yang tersentak',flip:'Cubit dan petik suis',wait:'Tunggu...'}}};
+note:'MANUAL',end:'HARI TAMAT',fixes:'Pembaikan siap',again:'MAIN SEMULA',tips:'TIP',score:'Skor',box:'KOTAK ALAT',tool:'Alat',inHand:'Di tangan',wrong:'Alat salah! Perlu',toolOk:'Alat betul',startIn:'BERMULA DALAM',shutFirst:'Matikan dahulu!',up:'ATAS',dn:'BAWAH',fine:'Pemutus ini elok. Uji yang lain.',found:'Jumpa pemutus yang tersentak!',readNext:'Baca langkah ini. Bermula dalam',view:'LIHAT',reopen:'Tunjuk bulatan berdenyut untuk buka paparan dekat semula',tested:'Pemutus diuji: arus mengalir.',holdClose:'TAHAN UNTUK TUTUP',hintArrW:'Berpusing, cubit injap air, putar genggaman untuk menutup | Ibu jari ke atas = pindah ke bilik dengan sekelip mata!',hintArrP:'Berpusing, cubit kotak pemutus dan matikan pemutus bilik | Ibu jari ke atas = pindah ke bilik dengan sekelip mata!',hintArrN:'Tiada pemutusan diperlukan | Ibu jari ke atas = pindah ke bilik dengan sekelip mata! | Isyarat telefon = buka telefon',trip3:'Tersentak 3 kali! Panggil juruelektrik.',tripAgain:'Tersentak lagi!',earlyOk:'Litar stabil. Kerja siap awal!',calling:'Memanggil juruelektrik...',calledMsg:'"Helo? Pemutus asyik tersentak. Sila datang ke bilik ini!"',inspHead:'Periksa barang yang rosak',g:[['🤙','Telefon','Buka atau tutup senarai tugasan'],['👌','Cubit','Pilih, ambil, seret, petik suis. Kursor berada di celah ibu jari dan telunjuk'],['☝️','Tunjuk (telunjuk keluar)','Gerakkan kursor. Tunjuk kiri atau kanan untuk berpusing'],['✊','Putar genggaman','Pulas seperti tombol pintu: sepana, pemutar skru, injap, mentol'],['👍','Ibu jari ke atas','Pindah ke bilik dengan sekelip mata!'],['🙌','Dua tapak tangan bersama','Buka kotak alat']],brkTitle:'KOTAK PEMUTUS',brkHelp:'Matikan pemutus untuk bilik',brkHow:'Tunjuk, kemudian cubit dan seret ke BAWAH',brkOk:'Pemutus betul! Elektrik dimatikan.',brkWrong:'Pemutus salah! Itu bilik',close:'TUTUP',pickDev:'Cubit injap air (kiri) atau kotak pemutus (kanan) untuk ke sana',okValve:'Sekarang matikan injap.',wrongW:'Itu injap air, tetapi kerja ini perlu ELEKTRIK dimatikan.',wrongP:'Itu kotak pemutus, tetapi kerja ini perlu AIR dimatikan.',shutOk:'Selesai dimatikan! Ibu jari ke atas untuk pindah ke bilik dengan sekelip mata!',turnBack:'Berpusing ke kotak utiliti (tunjuk kiri/kanan)',thanks:'Terima kasih, Super! Dah siap dibaiki.',hintPhone:'Tunjuk + cubit = pilih tugasan | isyarat telefon lagi = tutup',hintDone:'Isyarat telefon = tugasan seterusnya',hintLook:'Pandang penghuni (tunjuk kiri/kanan)',act:{cw:'Genggaman ke kamera: pulas seperti tombol pintu IKUT JAM',ccw:'Genggaman ke kamera: pulas seperti tombol pintu LAWAN JAM',grab:'Cubit dan tahan',pull:'Cubit dan seret',down:'Cubit dan seret ke BAWAH',insp:'Tahan kursor pada bulatan berdenyut untuk memeriksa',call:'Memanggil juruelektrik...',test:'Tahan penguji pada 3 pemutus berbeza: tunjuk, cubit dan tahan',rub:'Cubit dan seret berulang kali (atas-bawah / kiri-kanan)',find:'Cubit setiap pemutus untuk menguji. Cari yang tersentak',flip:'Cubit dan petik suis',wait:'Tunggu...'}}};
 const TASKS=[
 {w:2,shut:'water',en:{t:'Leaky tap',s:['Turn off the water valve','Unscrew the tap handle (screwdriver)','Replace the worn washer','Reassemble, tighten with wrench','Open valve, check for drips']},
  ms:{t:'Paip bocor',s:['Matikan injap air','Buka pemegang paip (pemutar skru)','Ganti washer yang haus','Pasang semula, ketatkan dengan sepana','Buka injap, periksa titisan']}},
@@ -279,7 +292,7 @@ async function travel(k){
  stepI=0;prog=0;inHand=null;state='arrived';renderNote();renderHint()}
 const PROX=[[1,1.5,.55,.8,1,0x6b8fb0],[1,1.3,1.6,1.3,2.5,0xd8dde6],0,0,[1,1.1,.18,4.4,.5,0x999999],[1,1.5,1.2,1.9,.6,0x888888],[1,1.5,1.6,.15,.5,0xdd3333]];
 async function snap(){const T=TASKS[picked.type];if(stepI<(T.shut!=='none'?1:0)){say(t('shutFirst'));return}
- state='scene';prog=0;flipSt=0;flipP=0;inspected=false;trips=0;testSet.clear();testHold=0;reProg=0;
+ state='scene';prog=0;flipSt=0;flipP=0;inspected=false;trips=0;testSet.clear();testHold=0;testLast=-1;reProg=0;
  const fl=$('flash');fl.style.opacity=1;await sleep(120);setView('scene');
  const ty=picked.type,li=ty===2||ty===3,tb=ty===3;lightTask=li;lightOn=false;setLight(false);ws.visible=li;bp.visible=ty===5;pipeG.visible=ty===4;wireG.visible=ty===6;
  tapG.visible=ty===0;sinkG.visible=ty===1;bulbG.visible=ty===2;tubeG.visible=ty===3;fx.visible=true;
@@ -291,18 +304,18 @@ async function snap(){const T=TASKS[picked.type];if(stepI<(T.shut!=='none'?1:0))
  led.material.color.set(0xff3030);drip.visible=T.shut!=='power';
  if(li)say(lang==='en'?'Look up: the light on the wall is flickering!':'Pandang atas: lampu di dinding berkelip!',4000);
  fl.style.opacity=0;renderNote();renderHint()}
-function startDay(){fixes=0;score=0;stepI=0;prog=0;inHand=null;closeTools();hideItem();tLeft=300;tickets=[];picked=null;spawn();spawn();nextSpawn=10+Math.random()*20;setView('room');state='room';$('hud').hidden=false;
+function startDay(){fixes=0;score=0;stepI=0;prog=0;inHand=null;stage.classList.remove('ps');closeTools();closeBrk();closePhone();hideItem();statSet('');tLeft=300;tickets=[];picked=null;spawn();spawn();nextSpawn=10+Math.random()*20;setView('room');state='room';$('hud').hidden=false;
  for(const e of['menu','pause','end'])$(e).hidden=true;refresh()}
-function endDay(){state='end';closePhone();hideItem();$('dbgPanel').style.visibility='visible';$('end').hidden=false;$('pause').hidden=true;refresh()}
-function pause(){if(!running()||state==='travel')return;prev=state;state='paused';$('pause').hidden=false;$('act').hidden=true;$('call').hidden=true;$('mark').hidden=true;renderNote()}
-function resume(){state=prev;$('pause').hidden=true;$('dbgPanel').style.visibility='visible'}
+function endDay(){state='end';stage.classList.remove('ps');closePhone();hideItem();statSet('');$('dbgPanel').style.visibility='visible';$('end').hidden=false;$('pause').hidden=true;refresh()}
+function pause(){if(!running()||state==='travel')return;prev=state;state='paused';closePhone();stage.classList.add('ps');$('pause').hidden=false;$('act').hidden=true;$('call').hidden=true;$('mark').hidden=true;statSet('');renderNote()}
+function resume(){state=prev;stage.classList.remove('ps');$('pause').hidden=true;$('dbgPanel').style.visibility='visible'}
 $('pauseBtn').onclick=pause;$('resBtn').onclick=resume;$('quitBtn').onclick=endDay;$('againBtn').onclick=startDay;
 addEventListener('keydown',e=>{if(e.key==='Escape')state==='paused'?resume():pause();
  if(e.key==='d'||e.key==='D'){const d=$('dbgPanel');d.style.display=d.style.display==='block'?'none':'block'}
  if(e.key==='r'||e.key==='R'){if(state==='scene'||state==='arrived'){state='room';picked=null;setView('room');renderNote();renderHint()}}});
 
 /* ---------- TASK ENGINE ---------- */
-let stepI=0,prog=0,score=0,looked=false,toolOpen=false,inHand=null,callRel=0,bookPrev=false,cool2=0,sayT=0,flipSt=0,flipP=0,brkOpen=false,devChosen=false,brkItems=[],brkSel=[null,null],brkP=[0,0],inspected=false,stepLock=0,itemBig=false,trips=0,reProg=0,callHold=0,closeHold=0,testIdx=-1,testHold=0,wrA=0,wrIdle=0,wrFull=0,lastCuT=0;
+let stepI=0,prog=0,score=0,looked=false,toolOpen=false,inHand=null,callRel=0,bookPrev=false,cool2=0,sayT=0,flipSt=0,flipP=0,brkOpen=false,devChosen=false,brkItems=[],brkSel=[null,null],brkP=[0,0],inspected=false,stepLock=0,itemBig=false,trips=0,reProg=0,callHold=0,closeHold=0,testIdx=-1,testHold=0,testLast=-1,wrA=0,wrIdle=0,wrFull=0,lastCuT=0;
 const ad=(a,b)=>((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 const TN={screwdriver:['Screwdriver','Pemutar skru'],wrench:['Wrench','Sepana'],plier:['Pliers','Playar'],tape:['Repair tape','Pita pembaikan'],bucket:['Bucket','Baldi'],washer:['New washer','Washer baru'],bulb:['New bulb','Mentol baru'],tube:['New tube light','Tiub lampu baru'],tester:['Voltage tester','Penguji voltan'],hammer:['Hammer','Tukul']};
 const tn=k=>k&&k!=='none'&&TN[k]?TN[k][lang==='en'?0:1]:'-';
@@ -324,14 +337,15 @@ function curAct(){if(!picked)return null;const T=TASKS[picked.type];if(stepI>=T.
  if(stepI===0&&T.shut!=='none')return state==='arrived'?{tool:'none',act:T.shut==='water'?'cw360':'brk',shut:1}:null;
  if(state!=='scene')return null;if(!inspected)return{tool:'none',act:'insp'};const[a,b]=ACTS[picked.type][stepI].split(':');return{tool:a,act:b}}
 function completeStep(){prog=0;flipSt=0;flipP=0;stepLock=4;const T=TASKS[picked.type];
- if(picked.type===5&&stepI===3){ // voltage tester check: the breaker may trip again
-  testSet.clear();testHold=0;sw.forEach((m,i)=>{if(i!==trip)setSw(i,true)});
-  if(Math.random()<.5){trips++;setSw(trip,false);if(trips>=3){stepI=4;say(t('trip3'),4500)}else{stepI=2;say(`${t('tripAgain')} ${trips}/3`,4500)}renderNote();renderHint();return}
+ if(picked.type===5&&stepI===3){ // all 3 breaker tests passed their 50% roll
+  testSet.clear();testHold=0;testLast=-1;sw.forEach((m,i)=>{if(i!==trip)setSw(i,true)});
   finishTask(0);say(t('earlyOk'),4500);renderNote();renderHint();return}
  stepI++;
  if(stepI===1&&T.shut==='power'){lever.position.y=.8;lever.material=M(0xd03030)}
  if(stepI>=T.en.s.length)finishTask(picked.type===5?50:0);else if(stepI===1&&T.shut!=='none')say(t('shutOk'),4000);
  renderNote();renderHint()}
+function tripAgain(){trips++;testSet.clear();testHold=0;testLast=-1;prog=0;flipSt=0;flipP=0;stepLock=4;sw.forEach((m,i)=>setSw(i,true));setSw(trip,false);
+ if(trips>=3){stepI=4;say(t('trip3'),4500)}else{stepI=2;say(`${t('tripAgain')} ${trips}/3`,4500)}renderNote();renderHint()}
 function finishTask(bonus=0){const T=TASKS[picked.type];fixes++;score+=T.w*100+bonus;state='done';looked=false;inHand=null;closePop();led.material.color.set(0x30ff60);drip.visible=false;if(lightTask)setLight(true);renderScore()}
 const EM={screwdriver:'🪛',wrench:'🔧',plier:'🛠️',tape:'🩹',bucket:'🪣',washer:'⭕',bulb:'💡',tube:'🔆',tester:'🔌',hammer:'🔨'};
 const FXPOS=[[1,1.5,-2.8],[1,1.3,-2.8],[0,2.6,-2.8],[0,2.6,-2.8],[1,1.1,-2.7],[1,1.5,-2.75],[1,1.5,-2.7]];
@@ -356,8 +370,10 @@ function renderPop(){const I=ITEMS[picked.type][lang];$('pop').innerHTML=`<div c
 function openPop(){itemBig=true;$('pop').hidden=false;renderPop()}
 function closePop(){itemBig=false;reProg=0;$('pop').hidden=true}
 function hideItem(){$('pop').hidden=true;inspected=false;itemBig=false}
+function statSet(h){const e=$('stat');if(e.dataset.k!==h){e.dataset.k=h;e.innerHTML=h}e.hidden=!h}
 function dockSync(){const ph=state==='paused'?prev:state,sh=!!(inspected&&picked&&(ph==='scene'||ph==='done')),k=sh?picked.type+lang:'',d=$('dock');
- if(k!==dockKey){dockKey=k;d.hidden=!sh;if(sh){const I=ITEMS[picked.type][lang];d.innerHTML=`<canvas width="48" height="48"></canvas><div><b>${I[0]}</b><div class="br cl ib" data-id="iop">${t('view')}</div></div>`;drawItem(d.querySelector('canvas').getContext('2d'),picked.type)}}}
+ if(d.hidden===sh)d.hidden=!sh;
+ if(k!==dockKey){dockKey=k;if(sh){const I=ITEMS[picked.type][lang];d.innerHTML=`<canvas width="48" height="48"></canvas><div><b>${I[0]}</b><div class="br cl ib" data-id="iop">${t('view')}</div></div>`;drawItem(d.querySelector('canvas').getContext('2d'),picked.type)}}}
 function popRender(){if(!itemBig||$('pop').hidden)return;const sr=stage.getBoundingClientRect(),pr=$('pop').getBoundingClientRect();
  PR={l:pr.left-sr.left,t:pr.top-sr.top,w:pr.width,h:pr.height};
  const cw=R.domElement.width,ch=R.domElement.height,x=Math.round(PR.l/sr.width*cw),w=Math.round(PR.w/sr.width*cw),h=Math.round(PR.h/sr.height*ch),y=Math.round(ch-(PR.t+PR.h)/sr.height*ch);
@@ -466,19 +482,24 @@ function cuViz(now){
  handB.visible=!!hp;if(hp){handB.position.set(hp.x,hp.y,hp.z);handB.userData.fist.rotation.set(0,hp.fy||0,hp.fz||0)}}
 function viewLocked(){if(state!=='scene'||!picked||!inspected)return false;const a=ACTS[picked.type][stepI];return !!a&&/:(flip|find|rub|test)/.test(a)}
 function actTick(dt){const A=curAct(),box=$('act'),mk=$('mark'),m1=$('mk1'),m2=$('mk2'),cl2=$('call'),cs=b=>{if(cl2.hidden===b)cl2.hidden=!b};mk.hidden=m1.hidden=m2.hidden=true;
- if(!A||phoneOpen||toolOpen||brkOpen){box.hidden=true;cs(false);return}
+ if(!A||phoneOpen||toolOpen||brkOpen){box.hidden=true;cs(false);statSet('');return}
  const m=A.act.match(/^(cw|ccw|grab|pull|down|wait|rub|find|flip|brk|insp|call|test)([A-Z\d]*)$/),k=m[1],pat=m[2];
  if(inspected&&!itemBig&&k!=='call'){ // pop-up closed: point at the item to open it again
   const W=stage.clientWidth,H=stage.clientHeight,em=parseFloat(stage.style.fontSize)||16;v3.set(...FXPOS[picked.type]).project(cam);const px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H;
   mk.style.left=px+'px';mk.style.top=py+'px';mk.hidden=v3.z>1;reProg=Math.max(0,reProg+(S.some(h=>h.vis&&Math.hypot(h.cx-px,h.cy-py)<3.5*em)?dt:-dt));
-  box.hidden=false;box.innerHTML=`<b>${t('reopen')}</b><div class="bar"><i style="width:${Math.min(100,reProg*100)}%"></i></div>`;cs(false);if(reProg>=1){reProg=0;openPop()}return}
+  box.hidden=false;box.innerHTML=`<b>${t('reopen')}</b><div class="bar"><i style="width:${Math.min(100,reProg*100)}%"></i></div>`;cs(false);statSet('');if(reProg>=1){reProg=0;openPop()}return}
  const need=k==='flip'?.12*pat.length:({grab:2.5,pull:.6,down:.22,rub:3,find:1,brk:1,insp:1,call:4,test:3})[k]??+pat;
  const facing=!A.shut||Math.abs(ad(yaw,Math.PI))<.7,wrong=A.tool!=='none'&&inHand!==A.tool;
  const needW=A.shut&&TASKS[picked.type].shut==='water',devOK=!A.shut||(needW?devChosen:brkOpen);
  const locked=k!=='insp'&&k!=='call'&&stepLock>0;if(stepLock>0)stepLock-=dt;
  const em=parseFloat(stage.style.fontSize)||16,W=stage.clientWidth,H=stage.clientHeight;
- let msg=!facing?t('turnBack'):!devOK?t('pickDev'):locked?`${t('readNext')} ${Math.ceil(stepLock)}`:wrong?`${t('wrong')}: ${tn(A.tool)}`:t('act')[k];
- if(k==='flip'&&facing&&!wrong&&!locked)msg+=' '+(pat[flipSt]==='U'?t('up'):t('dn'));
+ // instruction box: only what to do. Tool status and the start countdown live in the side panel (#stat)
+ let msg=!facing?t('turnBack'):!devOK?t('pickDev'):t('act')[k];
+ if(k==='flip'&&facing&&devOK)msg+=' '+(pat[flipSt]==='U'?t('up'):t('dn'));
+ {let sh='';const cdv=Math.ceil(stepLock);
+  if(A.tool!=='none')sh+=wrong?`<div class="wr">${t('wrong').toUpperCase()}: ${tn(A.tool)} !</div>`:`<div class="ok">&#10003; ${t('toolOk')}: ${EM[A.tool]} ${tn(A.tool)}</div>`;
+  if(locked&&cdv>0)sh+=`<div class="cdl">${t('startIn')}</div><div class="cd">${cdv}</div>`;
+  statSet(sh)}
  if(A.shut&&facing&&!devOK)[[m1,1.1],[m2,-1.1]].forEach(([e,x])=>{v3.set(x,1.5,3.3).project(cam);e.style.left=(v3.x*.5+.5)*W+'px';e.style.top=(-v3.y*.5+.5)*H+'px';e.hidden=false});
  if(k==='insp'){v3.set(...FXPOS[picked.type]).project(cam);const px=(v3.x*.5+.5)*W,py=(-v3.y*.5+.5)*H;
   mk.style.left=px+'px';mk.style.top=py+'px';mk.hidden=v3.z>1;prog=Math.max(0,prog+(S.some(h=>h.vis&&Math.hypot(h.cx-px,h.cy-py)<3.5*em)?dt:-dt))}
@@ -492,13 +513,17 @@ function actTick(dt){const A=curAct(),box=$('act'),mk=$('mark'),m1=$('mk1'),m2=$
    prog=flipSt*.12+flipP}
   else if(k==='grab'){if(S.some(h=>h.st==='pinch'))prog+=dt}
   else if(k==='test'){testIdx=-1;let bd=1e9;for(let s2=0;s2<2;s2++){const h=S[s2];if(!(h.vis&&h.st==='pinch'))continue;sw.forEach((m,i)=>{m.getWorldPosition(v3).project(popCam);const dd=Math.hypot(PR.l+(v3.x*.5+.5)*PR.w-h.cx,PR.t+(-v3.y*.5+.5)*PR.h-h.cy);if(dd<bd){bd=dd;testIdx=i}})}
-   if(testIdx>=0&&bd<4.5*em){testHold+=dt;if(testHold>=1.2){testHold=0;if(!testSet.has(testIdx)){testSet.add(testIdx);sw[testIdx].material=M(0x40c0ff);say(t('tested'),2500)}}}else testHold=0;
+   // the bar only ever fills: drifting off or releasing just pauses it (no decay)
+   if(testIdx>=0&&bd<4.5*em&&!testSet.has(testIdx)){if(testLast!==testIdx){testHold=0;testLast=testIdx}testHold+=dt;
+    if(testHold>=1.2){testHold=0;testLast=-1;testSet.add(testIdx);sw[testIdx].material=M(0x40c0ff);
+     if(Math.random()<.5){tripAgain();return} // 50% chance after EACH of the 3 tests, so (1/2)^3 to pass all
+     say(t('tested'),2500)}}
    prog=testSet.size+Math.min(.99,testHold/1.2)}
   else if(k==='find'||k==='brk'){}
   else prog+=dt}
  if(needW)wheel.rotation.z=prog*Math.PI/180;
  if(k==='call'){if(itemBig)closePop();cs(true);cl2.textContent=prog<1.6?t('calling'):t('calledMsg')}else cs(false);
- box.hidden=false;box.innerHTML=`<b>${k==='insp'?t('inspHead'):TASKS[picked.type][lang].s[stepI]}</b>${A.tool!=='none'?' '+EM[A.tool]+' '+tn(A.tool):''}<br>${msg}<div class="bar"><i style="width:${Math.min(100,prog/need*100)}%"></i></div>`;
+ box.hidden=false;box.innerHTML=`<b>${k==='insp'?t('inspHead'):TASKS[picked.type][lang].s[stepI]}</b>${msg}<div class="bar"><i style="width:${Math.min(100,prog/need*100)}%"></i></div>`;
  if(k==='insp'&&prog>=need){inspected=true;prog=0;stepLock=4;openPop();return}
  if(prog>=need)completeStep()}
 function testSwitch(s){const h=S[s],em=parseFloat(stage.style.fontSize)||16,pts=[[h.cx,h.cy]];if(h.hist.length>=8)pts.push(h.hist[0]);let best=-1,bd=1e9;
